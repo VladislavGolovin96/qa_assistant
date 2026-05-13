@@ -24,6 +24,8 @@ from observability.metrics import (
     pipeline_duration,
     pipeline_requests,
     start_metrics_server,
+    critic_score_gauge,
+    iteration_count,
 )
 from tools.db import init_db
 
@@ -104,6 +106,9 @@ def generate(req: GenerateRequest):
 
     pipeline_requests.labels(source_type=source_type, status="success").inc()
     pipeline_duration.observe(elapsed)
+
+    critic_score_gauge.set(result.get("critic_score", 0.0))
+    iteration_count.observe(result.get("iteration", 1))
 
     if result.get("error"):
         raise HTTPException(status_code=422, detail=result["error"])
