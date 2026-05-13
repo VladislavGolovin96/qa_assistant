@@ -1,0 +1,9 @@
+apiVersion: 1
+
+providers:
+  - name: QA Assistant
+    type: file
+    updateIntervalSeconds: 30
+    options:
+      path: /Users/vladislavgolovin/Study/Programm Engineering/qa_assistant/observability/grafana/dashboards
+      foldersFromFilesStructure: false

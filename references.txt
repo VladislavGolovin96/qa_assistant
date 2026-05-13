@@ -1,0 +1,41 @@
+```Java
+
+public boolean registerUser(String email, String password) {
+
+    if (email == null || !email.contains("@")) return false;
+
+    if (password == null || password.length() < 8) return false;
+
+    if (userRepository.existsByEmail(email)) {
+
+        throw new DuplicateEmailException("Email already registered");
+
+    }
+
+    userRepository.save(new User(email, hashPassword(password)));
+
+    return true;
+
+}
+
+```Python
+def add_to_cart(user_id: str, product_id: str, quantity: int) -> dict:
+    if quantity <= 0:
+        raise ValueError("Quantity must be positive")
+    product = product_service.get(product_id)
+    if product is None:
+        raise ProductNotFoundException(product_id)
+    if product.stock < quantity:
+        raise InsufficientStockException(product_id, product.stock)
+    cart = cart_repository.get_or_create(user_id)
+    cart.add_item(product_id, quantity, product.price)
+    return {"cart_id": cart.id, "total": cart.total}
+```
+### Spec
+Пользователь может сбросить пароль через email. Система отправляет письмо со ссылкой для сброса. Ссылка действительна 24 часа. После истечения срока ссылка становится недействительной. Новый пароль должен содержать минимум 8 символов и хотя бы одну цифру.
+
+Пользователь может оформить подписку на один из трёх тарифов: Basic, Pro, Enterprise. Смена тарифа возможна только раз в 30 дней. При понижении тарифа изменения вступают в силу со следующего расчётного периода. При повышении — немедленно. Отмена подписки прекращает доступ в конце текущего периода. Пользователь с просроченным платежом переводится на Basic автоматически.
+
+Зарегистрированный пользователь может оставлять комментарии к статьям. Длина комментария — от 3 до 1000 символов. Незарегистрированный пользователь может только читать. Автор может редактировать комментарий в течение 15 минут после публикации. Администратор может удалить любой комментарий. Удалённый комментарий заменяется текстом "Комментарий удалён".
+
+При входе в систему пользователь вводит email и пароль. Если включена двухфакторная аутентификация, система отправляет SMS с 6-значным кодом. Код действителен 5 минут. После 3 неверных попыток ввода кода сессия блокируется на 10 минут. Пользователь может отключить 2FA только после подтверждения текущего пароля и активного кода. При утере доступа к телефону доступен резервный код — одноразовый, выдаётся при настройке 2FA.
